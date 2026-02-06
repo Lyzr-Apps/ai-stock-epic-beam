@@ -13,7 +13,7 @@
  * - Explainability link
  */
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { callAIAgent } from '@/lib/aiAgent'
 import { Button } from '@/components/ui/button'
