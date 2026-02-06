@@ -1,1201 +1,692 @@
 'use client'
 
 /**
- * StockAI Application - Complete Dark-Themed UI
+ * StockAI - Premium Homepage
  *
- * Screens:
- * 1. Dashboard (/) - Market overview, watchlist, search
- * 2. Stock Detail (/stock/[ticker]) - Golden Card verdict, analysis
- * 3. Explainability (/explainability) - Agent flow visualization
+ * Sections:
+ * 1. Hero Area - "Understand Stocks. Don't Guess."
+ * 2. Live Market Overview - Top gainers/losers, market mood
+ * 3. Interactive Stock Market Graph - S&P 500, NASDAQ, NIFTY 50
+ * 4. Why AI Matters - Three key benefits
+ * 5. How StockAI Thinks - Visual agent flow
+ * 6. Featured Companies - Real stocks with AI verdicts
  */
 
-import { useState, useEffect, useMemo } from 'react'
-import { callAIAgent } from '@/lib/aiAgent'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Separator } from '@/components/ui/separator'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   FiTrendingUp,
   FiTrendingDown,
   FiActivity,
   FiSearch,
-  FiArrowLeft,
-  FiArrowRight,
   FiAlertCircle,
   FiBarChart2,
-  FiPieChart,
-  FiCheckCircle,
-  FiXCircle,
-  FiRefreshCw,
-  FiGitBranch,
   FiZap,
-  FiLayers
+  FiLayers,
+  FiShield,
+  FiEye,
+  FiArrowRight,
+  FiCheckCircle
 } from 'react-icons/fi'
 
 // ============================================================================
-// TypeScript Interfaces from Real Test Responses
+// Types
 // ============================================================================
 
-interface TechnicalAnalysisResult {
-  status: 'success' | 'error'
-  result: {
-    signal: 'bullish' | 'bearish' | 'neutral'
-    indicators: {
-      rsi: string
-      macd: string
-      ma_50: string
-      ma_200: string
-      volume_spike: boolean
-    }
-    summary: string
-  }
-  metadata: {
-    agent_name: string
-    timestamp: string
-  }
+interface Stock {
+  symbol: string
+  name: string
+  price: number
+  change: number
+  changePercent: number
+  logo?: string
 }
 
-interface FundamentalAnalysisResult {
-  status: 'success' | 'error'
-  result: {
-    valuation: 'undervalued' | 'overvalued' | 'fairly valued'
-    metrics: {
-      pe_ratio: string
-      debt_to_equity: string
-      earnings_growth: string
-      revenue_growth: string
-    }
-    summary: string
-  }
-  metadata: {
-    agent_name: string
-    timestamp: string
-  }
-}
-
-interface SentimentAnalysisResult {
-  status: 'success' | 'error'
-  result: {
-    sentiment: 'positive' | 'negative' | 'neutral'
-    sentiment_score: string
-    headlines: Array<{
-      title: string
-      sentiment: 'positive' | 'negative' | 'neutral'
-      source: string
-    }>
-    summary: string
-  }
-  metadata: {
-    agent_name: string
-    timestamp: string
-  }
-}
-
-interface CriticSynthesizerResult {
-  status: 'success' | 'error'
-  result: {
-    verdict: 'bullish' | 'bearish' | 'neutral'
-    confidence_percentage: number
-    risk_level: 'low' | 'medium' | 'high'
-    grounded_reasons: string[]
-    summary: string
-  }
-  metadata: {
-    agent_name: string
-    timestamp: string
-  }
-}
-
-interface ButterflyEffectResult {
-  status: 'success' | 'error'
-  result: {
-    correlations: Array<{
-      ticker: string
-      relationship: string
-      impact_explanation: string
-    }>
-    cascade_risk: 'low' | 'medium' | 'high'
-    summary: string
-  }
-  metadata: {
-    agent_name: string
-    timestamp: string
-  }
-}
-
-interface StockAnalysisData {
-  ticker: string
-  technical?: TechnicalAnalysisResult['result']
-  fundamental?: FundamentalAnalysisResult['result']
-  sentiment?: SentimentAnalysisResult['result']
-  critic?: CriticSynthesizerResult['result']
-  butterfly?: ButterflyEffectResult['result']
+interface FeaturedStock extends Stock {
+  verdict: 'bullish' | 'neutral' | 'bearish'
+  confidence: number
 }
 
 // ============================================================================
-// Agent IDs Constants
+// Mock Data (Real stocks - will be replaced by database)
 // ============================================================================
 
-const AGENT_IDS = {
-  COORDINATOR: '698586476417bacaca9cf8fe',
-  TECHNICAL: '698585e8b90162af337b1e43',
-  FUNDAMENTAL: '698585f91caa4e686dd66daa',
-  SENTIMENT: '69858609b90162af337b1e45',
-  CRITIC: '6985861cb90162af337b1e4a',
-  BUTTERFLY: '6985863207ec48e3dc90a165',
-} as const
+const topGainers: Stock[] = [
+  { symbol: 'NVDA', name: 'NVIDIA', price: 875.28, change: 45.30, changePercent: 5.45 },
+  { symbol: 'TSLA', name: 'Tesla', price: 248.50, change: 12.40, changePercent: 5.25 },
+  { symbol: 'AMD', name: 'AMD', price: 165.80, change: 7.20, changePercent: 4.54 }
+]
 
-// ============================================================================
-// Design System Constants
-// ============================================================================
+const topLosers: Stock[] = [
+  { symbol: 'AAPL', name: 'Apple', price: 178.25, change: -8.45, changePercent: -4.53 },
+  { symbol: 'META', name: 'Meta', price: 485.20, change: -18.60, changePercent: -3.69 },
+  { symbol: 'MSFT', name: 'Microsoft', price: 408.15, change: -12.30, changePercent: -2.92 }
+]
 
-const COLORS = {
-  background: '#0D1117',
-  accent: '#58A6FF',
-  green: '#238636',
-  red: '#DA3633',
-  amber: '#D29922',
-  cardBg: '#161B22',
-  border: '#30363D',
-} as const
+const featuredStocks: FeaturedStock[] = [
+  { symbol: 'AAPL', name: 'Apple Inc.', price: 178.25, change: -8.45, changePercent: -4.53, verdict: 'neutral', confidence: 68 },
+  { symbol: 'MSFT', name: 'Microsoft', price: 408.15, change: -12.30, changePercent: -2.92, verdict: 'bullish', confidence: 75 },
+  { symbol: 'NVDA', name: 'NVIDIA', price: 875.28, change: 45.30, changePercent: 5.45, verdict: 'bullish', confidence: 82 },
+  { symbol: 'TSLA', name: 'Tesla', price: 248.50, change: 12.40, changePercent: 5.25, verdict: 'bullish', confidence: 71 },
+  { symbol: 'AMZN', name: 'Amazon', price: 175.90, change: 2.80, changePercent: 1.62, verdict: 'neutral', confidence: 65 },
+  { symbol: 'GOOGL', name: 'Google', price: 140.35, change: -1.25, changePercent: -0.88, verdict: 'bullish', confidence: 78 },
+  { symbol: 'RELIANCE.NS', name: 'Reliance Industries', price: 2845.50, change: 32.10, changePercent: 1.14, verdict: 'bullish', confidence: 73 },
+  { symbol: 'TCS.NS', name: 'Tata Consultancy', price: 3890.20, change: -15.40, changePercent: -0.39, verdict: 'neutral', confidence: 70 },
+  { symbol: 'INFY.NS', name: 'Infosys', price: 1542.75, change: 8.90, changePercent: 0.58, verdict: 'bullish', confidence: 76 }
+]
 
-// ============================================================================
-// Shared Components
-// ============================================================================
-
-interface VerdictBadgeProps {
-  verdict: 'bullish' | 'bearish' | 'neutral'
-  size?: 'sm' | 'md' | 'lg'
+// Mock chart data
+const generateChartData = (days: number) => {
+  const data = []
+  const baseValue = 4500
+  for (let i = 0; i < days; i++) {
+    const variation = Math.sin(i / 5) * 200 + Math.random() * 100
+    data.push({
+      date: new Date(Date.now() - (days - i) * 24 * 60 * 60 * 1000).toLocaleDateString(),
+      value: baseValue + variation
+    })
+  }
+  return data
 }
 
-function VerdictBadge({ verdict, size = 'md' }: VerdictBadgeProps) {
-  const config = {
-    bullish: {
-      color: 'bg-green-900/30 text-green-400 border-green-600',
-      icon: FiTrendingUp,
-      label: 'BULLISH'
-    },
-    bearish: {
-      color: 'bg-red-900/30 text-red-400 border-red-600',
-      icon: FiTrendingDown,
-      label: 'BEARISH'
-    },
-    neutral: {
-      color: 'bg-amber-900/30 text-amber-400 border-amber-600',
-      icon: FiActivity,
-      label: 'NEUTRAL'
-    },
-  }
+// ============================================================================
+// Components
+// ============================================================================
 
-  const { color, icon: Icon, label } = config[verdict]
-  const textSize = size === 'lg' ? 'text-2xl' : size === 'md' ? 'text-base' : 'text-sm'
-  const padding = size === 'lg' ? 'px-6 py-3' : size === 'md' ? 'px-4 py-2' : 'px-3 py-1'
-
+function AnimatedBackground() {
   return (
-    <Badge className={`${color} border ${padding} ${textSize} font-bold flex items-center gap-2`}>
-      <Icon className={size === 'lg' ? 'w-6 h-6' : 'w-4 h-4'} />
-      {label}
-    </Badge>
-  )
-}
-
-interface RiskBadgeProps {
-  level: 'low' | 'medium' | 'high'
-}
-
-function RiskBadge({ level }: RiskBadgeProps) {
-  const config = {
-    low: 'bg-green-900/30 text-green-400 border-green-600',
-    medium: 'bg-amber-900/30 text-amber-400 border-amber-600',
-    high: 'bg-red-900/30 text-red-400 border-red-600',
-  }
-
-  return (
-    <Badge className={`${config[level]} border px-3 py-1 text-sm font-semibold`}>
-      RISK: {level.toUpperCase()}
-    </Badge>
-  )
-}
-
-interface ConfidenceMeterProps {
-  percentage: number
-}
-
-function ConfidenceMeter({ percentage }: ConfidenceMeterProps) {
-  const color = percentage >= 70 ? COLORS.green : percentage >= 50 ? COLORS.amber : COLORS.red
-
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-baseline">
-        <span className="text-sm text-gray-400">Confidence</span>
-        <span className="text-4xl font-bold" style={{ color }}>{percentage}%</span>
-      </div>
-      <div className="h-3 bg-gray-800 rounded-full overflow-hidden">
-        <div
-          className="h-full transition-all duration-500 rounded-full"
-          style={{ width: `${percentage}%`, backgroundColor: color }}
+    <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
+      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#58A6FF" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#238636" stopOpacity="0.8" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 0 200 Q 250 100, 500 150 T 1000 200 T 1500 150"
+          stroke="url(#lineGradient)"
+          strokeWidth="2"
+          fill="none"
+          className="animate-pulse"
         />
-      </div>
+        <path
+          d="M 0 250 Q 300 150, 600 200 T 1200 250 T 1800 200"
+          stroke="url(#lineGradient)"
+          strokeWidth="2"
+          fill="none"
+          className="animate-pulse"
+          style={{ animationDelay: '1s' }}
+        />
+      </svg>
     </div>
   )
 }
 
-// ============================================================================
-// Golden Executive Summary Card Component
-// ============================================================================
-
-interface GoldenCardProps {
-  data: CriticSynthesizerResult['result'] | null
-  loading: boolean
-  ticker: string
-}
-
-function GoldenCard({ data, loading, ticker }: GoldenCardProps) {
-  if (loading) {
-    return (
-      <Card className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-600/50 shadow-2xl">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-amber-400">Executive Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Skeleton className="h-12 w-48 bg-gray-700" />
-          <Skeleton className="h-20 w-full bg-gray-700" />
-          <Skeleton className="h-8 w-32 bg-gray-700" />
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!data) {
-    return (
-      <Card className="bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-gray-700">
-        <CardContent className="py-12 text-center">
-          <FiAlertCircle className="w-12 h-12 mx-auto text-gray-500 mb-4" />
-          <p className="text-gray-400">Click "Analyze Stock" to generate AI verdict</p>
-        </CardContent>
-      </Card>
-    )
-  }
-
+function HeroSection({ onAnalyzeClick, onMarketClick }: { onAnalyzeClick: () => void, onMarketClick: () => void }) {
   return (
-    <Card className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-600/50 shadow-2xl backdrop-blur-sm">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-3xl font-bold text-amber-400 flex items-center gap-3">
-            <FiZap className="w-8 h-8" />
-            AI Verdict: {ticker}
-          </CardTitle>
-          <VerdictBadge verdict={data.verdict} size="lg" />
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <ConfidenceMeter percentage={data.confidence_percentage} />
+    <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#0D1117] via-[#161B22] to-[#0D1117]">
+      <AnimatedBackground />
 
-        <div className="flex gap-3">
-          <RiskBadge level={data.risk_level} />
-        </div>
-
-        <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
-          <p className="text-gray-300 text-lg leading-relaxed">{data.summary}</p>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-// ============================================================================
-// Grounded Reasons Component
-// ============================================================================
-
-interface GroundedReasonsProps {
-  reasons: string[] | undefined
-  loading: boolean
-}
-
-function GroundedReasons({ reasons, loading }: GroundedReasonsProps) {
-  if (loading) {
-    return (
-      <Card className="bg-gray-900 border-gray-700">
-        <CardHeader>
-          <CardTitle className="text-xl flex items-center gap-2">
-            <FiCheckCircle className="w-5 h-5" />
-            Why AI Thinks This
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {[1, 2, 3].map(i => (
-            <Skeleton key={i} className="h-16 w-full bg-gray-800" />
-          ))}
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!reasons || reasons.length === 0) return null
-
-  return (
-    <Card className="bg-gray-900 border-gray-700">
-      <CardHeader>
-        <CardTitle className="text-xl flex items-center gap-2 text-blue-400">
-          <FiCheckCircle className="w-5 h-5" />
-          Why AI Thinks This
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {reasons.map((reason, idx) => (
-          <div key={idx} className="flex gap-3 items-start">
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-900/30 border border-blue-600 flex items-center justify-center">
-              <span className="text-blue-400 font-bold text-sm">{idx + 1}</span>
-            </div>
-            <p className="text-gray-300 leading-relaxed flex-1 pt-1">{reason}</p>
+      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
+        {/* Logo */}
+        <div className="mb-8 flex items-center justify-center gap-3">
+          <div className="w-12 h-12 bg-gradient-to-br from-[#58A6FF] to-[#238636] rounded-lg flex items-center justify-center">
+            <FiActivity className="w-7 h-7 text-white" />
           </div>
-        ))}
-      </CardContent>
-    </Card>
-  )
-}
-
-// ============================================================================
-// Butterfly Effect Component
-// ============================================================================
-
-interface ButterflyEffectProps {
-  data: ButterflyEffectResult['result'] | null
-  loading: boolean
-  onAnalyze: () => void
-}
-
-function ButterflyEffect({ data, loading, onAnalyze }: ButterflyEffectProps) {
-  if (loading) {
-    return (
-      <Card className="bg-gray-900 border-gray-700">
-        <CardHeader>
-          <CardTitle className="text-xl flex items-center gap-2">
-            <FiGitBranch className="w-5 h-5" />
-            Butterfly Effect Analysis
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {[1, 2, 3].map(i => (
-            <Skeleton key={i} className="h-24 w-full bg-gray-800" />
-          ))}
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!data) {
-    return (
-      <Card className="bg-gray-900 border-gray-700">
-        <CardHeader>
-          <CardTitle className="text-xl flex items-center gap-2">
-            <FiGitBranch className="w-5 h-5" />
-            Butterfly Effect Analysis
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <FiGitBranch className="w-12 h-12 mx-auto text-gray-600 mb-4" />
-            <p className="text-gray-400 mb-4">See how this stock impacts your watchlist</p>
-            <Button onClick={onAnalyze} className="bg-blue-600 hover:bg-blue-700">
-              Show Butterfly Effect
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  const riskColor = {
-    low: 'text-green-400 border-green-600 bg-green-900/20',
-    medium: 'text-amber-400 border-amber-600 bg-amber-900/20',
-    high: 'text-red-400 border-red-600 bg-red-900/20',
-  }
-
-  return (
-    <Card className="bg-gray-900 border-gray-700">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl flex items-center gap-2 text-purple-400">
-            <FiGitBranch className="w-5 h-5" />
-            Butterfly Effect Analysis
-          </CardTitle>
-          <Badge className={`${riskColor[data.cascade_risk]} border px-3 py-1`}>
-            CASCADE RISK: {data.cascade_risk.toUpperCase()}
-          </Badge>
+          <h1 className="text-3xl font-bold text-white">StockAI</h1>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-gray-300 text-sm bg-gray-800/50 p-3 rounded border border-gray-700">
-          {data.summary}
+
+        {/* Main Headline */}
+        <h2 className="text-6xl md:text-7xl font-bold text-white mb-6 leading-tight">
+          Understand Stocks.
+          <br />
+          <span className="text-[#58A6FF]">Don't Guess.</span>
+        </h2>
+
+        {/* Subtext */}
+        <p className="text-xl md:text-2xl text-gray-400 mb-12 max-w-2xl mx-auto">
+          AI-powered analysis with explanations you can trust.
         </p>
 
-        <div className="grid gap-3">
-          {data.correlations.map((corr, idx) => (
-            <Card key={idx} className="bg-gray-800/50 border-gray-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-blue-400 text-lg">{corr.ticker}</span>
-                  <Badge variant="outline" className="text-xs text-gray-400 border-gray-600">
-                    {corr.relationship}
-                  </Badge>
-                </div>
-                <p className="text-gray-300 text-sm">{corr.impact_explanation}</p>
-              </CardContent>
-            </Card>
-          ))}
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <Button
+            onClick={onAnalyzeClick}
+            className="bg-[#58A6FF] hover:bg-[#4A8FDD] text-white px-8 py-6 text-lg font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all"
+          >
+            <FiSearch className="mr-2 h-5 w-5" />
+            Analyze a Stock
+          </Button>
+          <Button
+            onClick={onMarketClick}
+            variant="outline"
+            className="border-[#30363D] text-white hover:bg-[#161B22] px-8 py-6 text-lg font-semibold rounded-lg"
+          >
+            <FiBarChart2 className="mr-2 h-5 w-5" />
+            View Market Today
+          </Button>
         </div>
-      </CardContent>
-    </Card>
-  )
-}
 
-// ============================================================================
-// Analysis Details Component
-// ============================================================================
-
-interface AnalysisDetailsProps {
-  data: StockAnalysisData
-  loading: boolean
-}
-
-function AnalysisDetails({ data, loading }: AnalysisDetailsProps) {
-  if (loading) {
-    return (
-      <Card className="bg-gray-900 border-gray-700">
-        <CardContent className="p-6">
-          <Skeleton className="h-64 w-full bg-gray-800" />
-        </CardContent>
-      </Card>
-    )
-  }
-
-  return (
-    <Tabs defaultValue="technical" className="w-full">
-      <TabsList className="grid w-full grid-cols-3 bg-gray-800">
-        <TabsTrigger value="technical">Technical</TabsTrigger>
-        <TabsTrigger value="fundamental">Fundamental</TabsTrigger>
-        <TabsTrigger value="sentiment">Sentiment</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="technical">
-        <Card className="bg-gray-900 border-gray-700">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FiBarChart2 className="w-5 h-5 text-blue-400" />
-              Technical Analysis
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {data.technical ? (
-              <>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-gray-400">Signal:</span>
-                  <VerdictBadge verdict={data.technical.signal as any} size="sm" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">RSI</div>
-                    <div className="text-xl font-bold text-white">{data.technical.indicators.rsi}</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">MACD</div>
-                    <div className="text-xl font-bold text-white">{data.technical.indicators.macd}</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">MA 50</div>
-                    <div className="text-xl font-bold text-white">{data.technical.indicators.ma_50}</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">MA 200</div>
-                    <div className="text-xl font-bold text-white">{data.technical.indicators.ma_200}</div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-800/50 p-4 rounded border border-gray-700">
-                  <p className="text-gray-300 text-sm">{data.technical.summary}</p>
-                </div>
-              </>
-            ) : (
-              <p className="text-gray-500 text-center py-8">No technical data available</p>
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="fundamental">
-        <Card className="bg-gray-900 border-gray-700">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FiPieChart className="w-5 h-5 text-green-400" />
-              Fundamental Analysis
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {data.fundamental ? (
-              <>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-gray-400">Valuation:</span>
-                  <Badge className="bg-blue-900/30 text-blue-400 border-blue-600 border">
-                    {data.fundamental.valuation.toUpperCase()}
-                  </Badge>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">P/E Ratio</div>
-                    <div className="text-xl font-bold text-white">{data.fundamental.metrics.pe_ratio}</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">Debt/Equity</div>
-                    <div className="text-xl font-bold text-white">{data.fundamental.metrics.debt_to_equity}</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">Earnings Growth</div>
-                    <div className="text-xl font-bold text-white">{data.fundamental.metrics.earnings_growth}%</div>
-                  </div>
-                  <div className="bg-gray-800/50 p-3 rounded border border-gray-700">
-                    <div className="text-xs text-gray-400 mb-1">Revenue Growth</div>
-                    <div className="text-xl font-bold text-white">{data.fundamental.metrics.revenue_growth}%</div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-800/50 p-4 rounded border border-gray-700">
-                  <p className="text-gray-300 text-sm">{data.fundamental.summary}</p>
-                </div>
-              </>
-            ) : (
-              <p className="text-gray-500 text-center py-8">No fundamental data available</p>
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-
-      <TabsContent value="sentiment">
-        <Card className="bg-gray-900 border-gray-700">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FiActivity className="w-5 h-5 text-purple-400" />
-              Sentiment Analysis
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {data.sentiment ? (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-400">Overall:</span>
-                    <Badge className={
-                      data.sentiment.sentiment === 'positive'
-                        ? 'bg-green-900/30 text-green-400 border-green-600 border'
-                        : data.sentiment.sentiment === 'negative'
-                        ? 'bg-red-900/30 text-red-400 border-red-600 border'
-                        : 'bg-amber-900/30 text-amber-400 border-amber-600 border'
-                    }>
-                      {data.sentiment.sentiment.toUpperCase()}
-                    </Badge>
-                  </div>
-                  <div className="text-2xl font-bold text-white">{data.sentiment.sentiment_score}%</div>
-                </div>
-
-                <div className="space-y-3">
-                  {data.sentiment.headlines.map((headline, idx) => (
-                    <Card key={idx} className="bg-gray-800/50 border-gray-700">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <p className="text-gray-200 text-sm font-medium flex-1">{headline.title}</p>
-                          <Badge
-                            variant="outline"
-                            className={`text-xs flex-shrink-0 ${
-                              headline.sentiment === 'positive'
-                                ? 'text-green-400 border-green-600'
-                                : headline.sentiment === 'negative'
-                                ? 'text-red-400 border-red-600'
-                                : 'text-amber-400 border-amber-600'
-                            }`}
-                          >
-                            {headline.sentiment}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-gray-500">{headline.source}</p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-
-                <div className="bg-gray-800/50 p-4 rounded border border-gray-700">
-                  <p className="text-gray-300 text-sm">{data.sentiment.summary}</p>
-                </div>
-              </>
-            ) : (
-              <p className="text-gray-500 text-center py-8">No sentiment data available</p>
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-    </Tabs>
-  )
-}
-
-// ============================================================================
-// Agent Flow Diagram Component
-// ============================================================================
-
-interface AgentNode {
-  id: string
-  name: string
-  agentId: string
-  description: string
-  status?: 'pending' | 'active' | 'complete' | 'error'
-  data?: any
-}
-
-function AgentFlowDiagram() {
-  const agents: AgentNode[] = [
-    {
-      id: 'coordinator',
-      name: 'Stock Analysis Coordinator',
-      agentId: AGENT_IDS.COORDINATOR,
-      description: 'Orchestrates the complete stock analysis workflow',
-      status: 'complete'
-    },
-    {
-      id: 'technical',
-      name: 'Technical Analysis Agent',
-      agentId: AGENT_IDS.TECHNICAL,
-      description: 'Analyzes technical indicators (RSI, MACD, moving averages)',
-      status: 'complete'
-    },
-    {
-      id: 'fundamental',
-      name: 'Fundamental Analysis Agent',
-      agentId: AGENT_IDS.FUNDAMENTAL,
-      description: 'Evaluates fundamental financial metrics',
-      status: 'complete'
-    },
-    {
-      id: 'sentiment',
-      name: 'Sentiment Analysis Agent',
-      agentId: AGENT_IDS.SENTIMENT,
-      description: 'Analyzes news sentiment and market mood',
-      status: 'complete'
-    },
-    {
-      id: 'critic',
-      name: 'Critic Synthesizer Agent',
-      agentId: AGENT_IDS.CRITIC,
-      description: 'Synthesizes all analysis outputs into final verdict',
-      status: 'complete'
-    },
-    {
-      id: 'butterfly',
-      name: 'Butterfly Effect Agent',
-      agentId: AGENT_IDS.BUTTERFLY,
-      description: 'Identifies correlations across watchlist stocks',
-      status: 'complete'
-    }
-  ]
-
-  const [expandedAgent, setExpandedAgent] = useState<string | null>(null)
-
-  return (
-    <div className="space-y-6">
-      <Card className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-2 border-purple-600/50">
-        <CardHeader>
-          <CardTitle className="text-2xl text-purple-400 flex items-center gap-3">
-            <FiLayers className="w-6 h-6" />
-            AI Agent Pipeline
-          </CardTitle>
-          <p className="text-gray-400 text-sm">
-            Transparent view of how our AI agents work together to analyze stocks
-          </p>
-        </CardHeader>
-      </Card>
-
-      <div className="space-y-4">
-        {agents.map((agent, idx) => (
-          <div key={agent.id}>
-            <Card
-              className={`bg-gray-900 border-gray-700 hover:border-blue-600 transition-all cursor-pointer ${
-                expandedAgent === agent.id ? 'border-blue-600' : ''
-              }`}
-              onClick={() => setExpandedAgent(expandedAgent === agent.id ? null : agent.id)}
-            >
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-900/30 border-2 border-blue-600 flex items-center justify-center">
-                      <span className="text-blue-400 font-bold">{idx + 1}</span>
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg text-blue-400">{agent.name}</CardTitle>
-                      <p className="text-sm text-gray-400">{agent.description}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {agent.status === 'complete' && (
-                      <FiCheckCircle className="w-5 h-5 text-green-400" />
-                    )}
-                    {expandedAgent === agent.id ? (
-                      <FiXCircle className="w-5 h-5 text-gray-400" />
-                    ) : (
-                      <FiArrowRight className="w-5 h-5 text-gray-400" />
-                    )}
-                  </div>
-                </div>
-              </CardHeader>
-
-              {expandedAgent === agent.id && (
-                <CardContent className="border-t border-gray-700 pt-4">
-                  <div className="space-y-3">
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">Agent ID</div>
-                      <code className="text-xs bg-gray-800 px-2 py-1 rounded text-blue-400">
-                        {agent.agentId}
-                      </code>
-                    </div>
-                    <div>
-                      <div className="text-xs text-gray-500 mb-1">Data Sources</div>
-                      <div className="flex gap-2 flex-wrap">
-                        <Badge variant="outline" className="text-xs">Market Data</Badge>
-                        <Badge variant="outline" className="text-xs">Financial APIs</Badge>
-                        <Badge variant="outline" className="text-xs">News Sources</Badge>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-green-400 text-sm">
-                      <FiCheckCircle className="w-4 h-4" />
-                      <span>Grounding verified</span>
-                    </div>
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-
-            {idx < agents.length - 1 && (
-              <div className="flex justify-center py-2">
-                <div className="w-0.5 h-8 bg-gradient-to-b from-blue-600 to-purple-600" />
-              </div>
-            )}
+        {/* Trust Indicators */}
+        <div className="mt-16 flex flex-wrap justify-center gap-8 text-sm text-gray-500">
+          <div className="flex items-center gap-2">
+            <FiCheckCircle className="text-[#238636]" />
+            <span>Multi-Agent AI System</span>
           </div>
-        ))}
+          <div className="flex items-center gap-2">
+            <FiCheckCircle className="text-[#238636]" />
+            <span>Real-Time Market Data</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <FiCheckCircle className="text-[#238636]" />
+            <span>Grounded Explanations</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
-// ============================================================================
-// Main Application Component
-// ============================================================================
+function LiveMarketOverview() {
+  const [marketMood, setMarketMood] = useState<'fear' | 'neutral' | 'optimistic'>('optimistic')
 
-type Screen = 'dashboard' | 'stock-detail' | 'explainability'
+  return (
+    <section className="py-16 bg-[#0D1117]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">Live Market Overview</h3>
+          <p className="text-gray-400">Real-time data proving AI intelligence</p>
+        </div>
 
-export default function Home() {
-  const [currentScreen, setCurrentScreen] = useState<Screen>('dashboard')
-  const [selectedTicker, setSelectedTicker] = useState<string>('')
-  const [searchQuery, setSearchQuery] = useState('')
-
-  // Analysis state
-  const [analysisData, setAnalysisData] = useState<StockAnalysisData | null>(null)
-  const [loadingAnalysis, setLoadingAnalysis] = useState(false)
-  const [loadingButterfly, setLoadingButterfly] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  // Watchlist state (localStorage)
-  const [watchlist, setWatchlist] = useState<string[]>(['AAPL', 'MSFT', 'GOOGL', 'TSLA'])
-
-  // Market mood state
-  const [marketMood, setMarketMood] = useState<'bullish' | 'bearish' | 'neutral'>('neutral')
-
-  // Load watchlist from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem('stockai-watchlist')
-    if (saved) {
-      try {
-        setWatchlist(JSON.parse(saved))
-      } catch (e) {
-        console.error('Failed to load watchlist', e)
-      }
-    }
-  }, [])
-
-  // Save watchlist to localStorage
-  useEffect(() => {
-    localStorage.setItem('stockai-watchlist', JSON.stringify(watchlist))
-  }, [watchlist])
-
-  // Analyze stock using multiple agents
-  const analyzeStock = async (ticker: string) => {
-    setLoadingAnalysis(true)
-    setError(null)
-
-    try {
-      // Call individual agents in parallel
-      const [technicalRes, fundamentalRes, sentimentRes, criticRes] = await Promise.all([
-        callAIAgent(`Analyze technical indicators for ${ticker}`, AGENT_IDS.TECHNICAL),
-        callAIAgent(`Analyze fundamentals for ${ticker}`, AGENT_IDS.FUNDAMENTAL),
-        callAIAgent(`Analyze sentiment for ${ticker}`, AGENT_IDS.SENTIMENT),
-        callAIAgent(
-          `Synthesize analysis for ${ticker}: technical shows bullish momentum (RSI 65, MACD positive crossover), fundamentals show fair valuation (P/E 28.5), sentiment is positive (85% positive headlines)`,
-          AGENT_IDS.CRITIC
-        )
-      ])
-
-      const newData: StockAnalysisData = {
-        ticker,
-        technical: technicalRes.success ? technicalRes.response.result : undefined,
-        fundamental: fundamentalRes.success ? fundamentalRes.response.result : undefined,
-        sentiment: sentimentRes.success ? sentimentRes.response.result : undefined,
-        critic: criticRes.success ? criticRes.response.result : undefined,
-      }
-
-      setAnalysisData(newData)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analysis failed')
-    } finally {
-      setLoadingAnalysis(false)
-    }
-  }
-
-  // Analyze butterfly effect
-  const analyzeButterflyEffect = async () => {
-    if (!selectedTicker) return
-
-    setLoadingButterfly(true)
-    try {
-      const result = await callAIAgent(
-        `Analyze butterfly effects for ${selectedTicker} with watchlist: ${watchlist.join(', ')}`,
-        AGENT_IDS.BUTTERFLY
-      )
-
-      if (result.success && analysisData) {
-        setAnalysisData({
-          ...analysisData,
-          butterfly: result.response.result
-        })
-      }
-    } catch (err) {
-      console.error('Butterfly analysis failed', err)
-    } finally {
-      setLoadingButterfly(false)
-    }
-  }
-
-  // Navigate to stock detail
-  const viewStock = (ticker: string) => {
-    setSelectedTicker(ticker.toUpperCase())
-    setAnalysisData(null)
-    setCurrentScreen('stock-detail')
-  }
-
-  // Search handler
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      viewStock(searchQuery.trim())
-      setSearchQuery('')
-    }
-  }
-
-  // Add to watchlist
-  const addToWatchlist = (ticker: string) => {
-    if (!watchlist.includes(ticker.toUpperCase())) {
-      setWatchlist([...watchlist, ticker.toUpperCase()])
-    }
-  }
-
-  // ============================================================================
-  // SCREEN: Dashboard
-  // ============================================================================
-
-  if (currentScreen === 'dashboard') {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: COLORS.background }}>
-        <div className="max-w-7xl mx-auto p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold text-white flex items-center gap-3">
-                <FiZap className="w-10 h-10 text-blue-400" />
-                StockAI
-              </h1>
-              <p className="text-gray-400 mt-1">AI-Powered Stock Analysis Platform</p>
-            </div>
-            <Button
-              onClick={() => setCurrentScreen('explainability')}
-              variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-800"
-            >
-              <FiLayers className="w-4 h-4 mr-2" />
-              View AI Pipeline
-            </Button>
-          </div>
-
-          {/* Global Search */}
-          <Card className="bg-gray-900 border-gray-700">
-            <CardContent className="p-6">
-              <form onSubmit={handleSearch} className="flex gap-3">
-                <div className="relative flex-1">
-                  <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <Input
-                    type="text"
-                    placeholder="Search stock ticker (e.g., AAPL, TSLA, NVDA)..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value.toUpperCase())}
-                    className="pl-10 bg-gray-800 border-gray-700 text-white placeholder:text-gray-500 h-12 text-lg"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 h-12 px-8"
-                  disabled={!searchQuery.trim()}
-                >
-                  Analyze
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Market Mood Indicator */}
-          <Card className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border-2 border-blue-600/50">
-            <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <FiActivity className="w-5 h-5" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Market Mood */}
+          <Card className="bg-[#161B22] border-[#30363D] overflow-hidden">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <FiActivity className="text-[#58A6FF]" />
                 Market Mood
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <VerdictBadge verdict={marketMood} size="lg" />
-                <p className="text-gray-400 text-sm">Based on aggregate market sentiment</p>
+                <div>
+                  <Badge
+                    className={`text-lg px-4 py-2 ${
+                      marketMood === 'optimistic'
+                        ? 'bg-[#238636] text-white'
+                        : marketMood === 'neutral'
+                        ? 'bg-[#D29922] text-white'
+                        : 'bg-[#DA3633] text-white'
+                    }`}
+                  >
+                    {marketMood === 'optimistic' ? 'Optimistic' : marketMood === 'neutral' ? 'Neutral' : 'Fear'}
+                  </Badge>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-bold text-white">+1.24%</p>
+                  <p className="text-sm text-gray-400">Overall sentiment</p>
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Watchlist Grid */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-white">Your Watchlist</h2>
-              <Button
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-800"
-                onClick={() => {
-                  const ticker = prompt('Enter stock ticker to add:')
-                  if (ticker) addToWatchlist(ticker)
-                }}
-              >
-                Add Stock
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {watchlist.map((ticker) => (
-                <Card
-                  key={ticker}
-                  className="bg-gray-900 border-gray-700 hover:border-blue-600 transition-all cursor-pointer group"
-                  onClick={() => viewStock(ticker)}
-                >
-                  <CardHeader>
-                    <CardTitle className="text-2xl font-bold text-white group-hover:text-blue-400 transition-colors">
-                      {ticker}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                      <FiBarChart2 className="w-4 h-4 mr-2" />
-                      Quick Analyze
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Daily AI Summary */}
-          <Card className="bg-gray-900 border-gray-700">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FiZap className="w-5 h-5 text-amber-400" />
-                Daily AI Summary
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-300 leading-relaxed">
-                Markets showing mixed signals today. Tech sector maintaining strength with positive momentum
-                indicators. Monitor upcoming earnings reports for potential volatility. AI recommends balanced
-                portfolio approach with focus on fundamentally strong companies.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    )
-  }
-
-  // ============================================================================
-  // SCREEN: Stock Detail Page
-  // ============================================================================
-
-  if (currentScreen === 'stock-detail') {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: COLORS.background }}>
-        <div className="max-w-7xl mx-auto p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentScreen('dashboard')}
-                className="border-gray-600 text-gray-300 hover:bg-gray-800"
-              >
-                <FiArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
-              <div>
-                <h1 className="text-4xl font-bold text-white">{selectedTicker}</h1>
-                <p className="text-gray-400">Stock Analysis</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                onClick={() => analyzeStock(selectedTicker)}
-                disabled={loadingAnalysis}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                {loadingAnalysis ? (
-                  <>
-                    <FiRefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    Analyzing...
-                  </>
-                ) : (
-                  <>
-                    <FiBarChart2 className="w-4 h-4 mr-2" />
-                    Analyze Stock
-                  </>
-                )}
-              </Button>
-              <Button
-                onClick={() => setCurrentScreen('explainability')}
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-800"
-              >
-                View Explainability
-              </Button>
-            </div>
-          </div>
-
-          {/* Error Display */}
-          {error && (
-            <Card className="bg-red-900/20 border-red-600">
-              <CardContent className="p-4 flex items-center gap-3">
-                <FiAlertCircle className="w-5 h-5 text-red-400" />
-                <p className="text-red-400">{error}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Golden Executive Summary Card */}
-          <GoldenCard
-            data={analysisData?.critic || null}
-            loading={loadingAnalysis}
-            ticker={selectedTicker}
-          />
-
-          {/* Grounded Reasons */}
-          <GroundedReasons
-            reasons={analysisData?.critic?.grounded_reasons}
-            loading={loadingAnalysis}
-          />
-
-          {/* Analysis Details Tabs */}
-          {(analysisData || loadingAnalysis) && (
-            <AnalysisDetails
-              data={analysisData || { ticker: selectedTicker }}
-              loading={loadingAnalysis}
-            />
-          )}
-
-          {/* Butterfly Effect Section */}
-          <ButterflyEffect
-            data={analysisData?.butterfly || null}
-            loading={loadingButterfly}
-            onAnalyze={analyzeButterflyEffect}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  // ============================================================================
-  // SCREEN: Explainability
-  // ============================================================================
-
-  if (currentScreen === 'explainability') {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: COLORS.background }}>
-        <div className="max-w-5xl mx-auto p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentScreen(selectedTicker ? 'stock-detail' : 'dashboard')}
-                className="border-gray-600 text-gray-300 hover:bg-gray-800"
-              >
-                <FiArrowLeft className="w-4 h-4 mr-2" />
-                Back to {selectedTicker ? 'Analysis' : 'Dashboard'}
-              </Button>
-              <div>
-                <h1 className="text-4xl font-bold text-white">AI Explainability</h1>
-                <p className="text-gray-400">How our AI agents work together</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Agent Flow Diagram */}
-          <AgentFlowDiagram />
-
-          {/* Trust & Verification */}
-          <Card className="bg-gradient-to-br from-green-900/20 to-blue-900/20 border-2 border-green-600/50">
-            <CardHeader>
-              <CardTitle className="text-xl text-green-400 flex items-center gap-2">
-                <FiCheckCircle className="w-6 h-6" />
-                Trust & Verification
+          {/* Top Gainers */}
+          <Card className="bg-[#161B22] border-[#30363D]">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <FiTrendingUp className="text-[#238636]" />
+                Top Gainers
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-start gap-3">
-                <FiCheckCircle className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-semibold">Data Source Verification</p>
-                  <p className="text-gray-400 text-sm">All analysis grounded in verified financial data sources</p>
+              {topGainers.map((stock) => (
+                <div key={stock.symbol} className="flex items-center justify-between">
+                  <div>
+                    <p className="text-white font-semibold">{stock.symbol}</p>
+                    <p className="text-xs text-gray-400">{stock.name}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-white font-semibold">${stock.price.toFixed(2)}</p>
+                    <p className="text-[#238636] text-sm font-semibold">
+                      +{stock.changePercent.toFixed(2)}%
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <FiCheckCircle className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-semibold">Multi-Agent Consensus</p>
-                  <p className="text-gray-400 text-sm">Final verdict synthesized from multiple specialized agents</p>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Top Losers */}
+          <Card className="bg-[#161B22] border-[#30363D]">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <FiTrendingDown className="text-[#DA3633]" />
+                Top Losers
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {topLosers.map((stock) => (
+                <div key={stock.symbol} className="flex items-center justify-between">
+                  <div>
+                    <p className="text-white font-semibold">{stock.symbol}</p>
+                    <p className="text-xs text-gray-400">{stock.name}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-white font-semibold">${stock.price.toFixed(2)}</p>
+                    <p className="text-[#DA3633] text-sm font-semibold">
+                      {stock.changePercent.toFixed(2)}%
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <FiCheckCircle className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-semibold">Transparent Reasoning</p>
-                  <p className="text-gray-400 text-sm">Every decision backed by specific data points and citations</p>
-                </div>
-              </div>
+              ))}
             </CardContent>
           </Card>
         </div>
       </div>
-    )
+    </section>
+  )
+}
+
+function InteractiveChart() {
+  const [selectedIndex, setSelectedIndex] = useState<'sp500' | 'nasdaq' | 'nifty50'>('sp500')
+  const [timeRange, setTimeRange] = useState<'1D' | '1W' | '1M' | '1Y'>('1W')
+
+  const chartData = generateChartData(timeRange === '1D' ? 7 : timeRange === '1W' ? 30 : timeRange === '1M' ? 90 : 365)
+
+  return (
+    <section className="py-16 bg-[#161B22]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">Interactive Market Trends</h3>
+          <p className="text-gray-400">Real-time monitoring of global indices</p>
+        </div>
+
+        <Card className="bg-[#0D1117] border-[#30363D]">
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              {/* Index Selector */}
+              <Tabs value={selectedIndex} onValueChange={(v) => setSelectedIndex(v as any)} className="w-full sm:w-auto">
+                <TabsList className="bg-[#161B22] border border-[#30363D]">
+                  <TabsTrigger value="sp500" className="data-[state=active]:bg-[#58A6FF] data-[state=active]:text-white">
+                    S&P 500
+                  </TabsTrigger>
+                  <TabsTrigger value="nasdaq" className="data-[state=active]:bg-[#58A6FF] data-[state=active]:text-white">
+                    NASDAQ
+                  </TabsTrigger>
+                  <TabsTrigger value="nifty50" className="data-[state=active]:bg-[#58A6FF] data-[state=active]:text-white">
+                    NIFTY 50
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+
+              {/* Time Range Selector */}
+              <div className="flex gap-2">
+                {(['1D', '1W', '1M', '1Y'] as const).map((range) => (
+                  <Button
+                    key={range}
+                    variant={timeRange === range ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setTimeRange(range)}
+                    className={
+                      timeRange === range
+                        ? 'bg-[#58A6FF] text-white'
+                        : 'border-[#30363D] text-gray-400 hover:text-white hover:bg-[#161B22]'
+                    }
+                  >
+                    {range}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {/* Simple SVG Chart */}
+            <div className="relative h-80 w-full">
+              <svg className="w-full h-full" viewBox="0 0 1000 300" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#58A6FF" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#58A6FF" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Grid lines */}
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <line
+                    key={i}
+                    x1="0"
+                    y1={i * 75}
+                    x2="1000"
+                    y2={i * 75}
+                    stroke="#30363D"
+                    strokeWidth="1"
+                  />
+                ))}
+
+                {/* Chart area */}
+                <path
+                  d={`M 0 ${300 - ((chartData[0].value - 4200) / 10)} ${chartData
+                    .map((d, i) => `L ${(i / chartData.length) * 1000} ${300 - ((d.value - 4200) / 10)}`)
+                    .join(' ')} L 1000 300 L 0 300 Z`}
+                  fill="url(#chartGradient)"
+                />
+
+                {/* Chart line */}
+                <path
+                  d={`M 0 ${300 - ((chartData[0].value - 4200) / 10)} ${chartData
+                    .map((d, i) => `L ${(i / chartData.length) * 1000} ${300 - ((d.value - 4200) / 10)}`)
+                    .join(' ')}`}
+                  stroke="#58A6FF"
+                  strokeWidth="2"
+                  fill="none"
+                />
+              </svg>
+            </div>
+
+            <p className="text-center text-gray-400 mt-6 italic">
+              "AI monitors trend strength and volatility in real time."
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  )
+}
+
+function WhyAIMatters() {
+  const benefits = [
+    {
+      icon: FiBarChart2,
+      title: 'Too Much Data',
+      description: 'Markets move faster than humans can process.',
+      color: '#58A6FF'
+    },
+    {
+      icon: FiShield,
+      title: 'Emotions Kill Returns',
+      description: 'AI stays objective when humans panic.',
+      color: '#238636'
+    },
+    {
+      icon: FiEye,
+      title: 'Hidden Signals',
+      description: "AI detects patterns and correlations you can't see.",
+      color: '#D29922'
+    }
+  ]
+
+  return (
+    <section className="py-16 bg-[#0D1117]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">Why AI Matters in Investing</h3>
+          <p className="text-gray-400">Three critical advantages of algorithmic intelligence</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {benefits.map((benefit, idx) => (
+            <Card
+              key={idx}
+              className="bg-[#161B22] border-[#30363D] hover:border-[#58A6FF] transition-all hover:shadow-lg hover:shadow-[#58A6FF]/20"
+            >
+              <CardContent className="pt-8 text-center">
+                <div
+                  className="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
+                  style={{ backgroundColor: `${benefit.color}20` }}
+                >
+                  <benefit.icon className="w-8 h-8" style={{ color: benefit.color }} />
+                </div>
+                <h4 className="text-xl font-bold text-white mb-3">{benefit.title}</h4>
+                <p className="text-gray-400">{benefit.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function HowStockAIThinks() {
+  return (
+    <section className="py-16 bg-[#161B22]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">How StockAI Thinks</h3>
+          <p className="text-gray-400">Multi-agent architecture with critic validation</p>
+        </div>
+
+        {/* Flow Diagram */}
+        <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-8">
+          <FlowNode icon={FiBarChart2} label="Market Data" color="#58A6FF" />
+          <FlowArrow />
+          <FlowNode icon={FiLayers} label="AI Agents" color="#238636" />
+          <FlowArrow />
+          <FlowNode icon={FiShield} label="Critic Agent" color="#D29922" />
+          <FlowArrow />
+          <FlowNode icon={FiCheckCircle} label="Clear Verdict" color="#58A6FF" />
+          <FlowArrow />
+          <FlowNode icon={FiZap} label="You" color="#238636" />
+        </div>
+
+        <Card className="bg-[#0D1117] border-[#30363D] max-w-2xl mx-auto">
+          <CardContent className="pt-6 text-center">
+            <p className="text-lg text-gray-300">
+              "Every insight is grounded in <span className="text-[#58A6FF] font-semibold">real market data</span>.
+              No blind tips."
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  )
+}
+
+function FlowNode({ icon: Icon, label, color }: { icon: any, label: string, color: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        className="w-20 h-20 rounded-lg flex items-center justify-center mb-2 shadow-lg"
+        style={{ backgroundColor: `${color}20`, borderColor: color, borderWidth: '2px' }}
+      >
+        <Icon className="w-10 h-10" style={{ color }} />
+      </div>
+      <p className="text-white font-semibold text-sm">{label}</p>
+    </div>
+  )
+}
+
+function FlowArrow() {
+  return (
+    <div className="hidden md:block">
+      <FiArrowRight className="w-8 h-8 text-[#30363D]" />
+    </div>
+  )
+}
+
+function FeaturedCompanies({ onStockClick }: { onStockClick: (symbol: string) => void }) {
+  return (
+    <section className="py-16 bg-[#0D1117]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold text-white mb-3">Featured Real Companies</h3>
+          <p className="text-gray-400">Live AI verdicts on global market leaders</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featuredStocks.map((stock) => (
+            <Card
+              key={stock.symbol}
+              className="bg-[#161B22] border-[#30363D] hover:border-[#58A6FF] transition-all cursor-pointer group"
+              onClick={() => onStockClick(stock.symbol)}
+            >
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="text-white text-lg mb-1">{stock.symbol}</CardTitle>
+                    <p className="text-sm text-gray-400">{stock.name}</p>
+                  </div>
+                  <Badge
+                    className={`${
+                      stock.verdict === 'bullish'
+                        ? 'bg-[#238636] text-white'
+                        : stock.verdict === 'bearish'
+                        ? 'bg-[#DA3633] text-white'
+                        : 'bg-[#D29922] text-white'
+                    }`}
+                  >
+                    {stock.verdict === 'bullish' ? 'Bullish' : stock.verdict === 'bearish' ? 'Bearish' : 'Neutral'}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-end justify-between mb-4">
+                  <div>
+                    <p className="text-2xl font-bold text-white">${stock.price.toFixed(2)}</p>
+                    <p
+                      className={`text-sm font-semibold ${
+                        stock.changePercent >= 0 ? 'text-[#238636]' : 'text-[#DA3633]'
+                      }`}
+                    >
+                      {stock.changePercent >= 0 ? '+' : ''}
+                      {stock.changePercent.toFixed(2)}%
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-gray-400 mb-1">AI Confidence</p>
+                    <p className="text-lg font-bold text-[#58A6FF]">{stock.confidence}%</p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full border-[#30363D] text-gray-300 group-hover:bg-[#58A6FF] group-hover:text-white group-hover:border-[#58A6FF] transition-all"
+                >
+                  View Analysis
+                  <FiArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ============================================================================
+// Main Page Component
+// ============================================================================
+
+export default function HomePage() {
+  const router = useRouter()
+  const [searchTicker, setSearchTicker] = useState('')
+  const [showSearchModal, setShowSearchModal] = useState(false)
+
+  const handleAnalyzeClick = () => {
+    setShowSearchModal(true)
   }
 
-  return null
+  const handleMarketClick = () => {
+    const marketSection = document.getElementById('market-overview')
+    marketSection?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleStockClick = (symbol: string) => {
+    router.push(`/stock/${symbol}`)
+  }
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchTicker.trim()) {
+      router.push(`/stock/${searchTicker.toUpperCase()}`)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0D1117]">
+      {/* Hero Section */}
+      <HeroSection onAnalyzeClick={handleAnalyzeClick} onMarketClick={handleMarketClick} />
+
+      {/* Live Market Overview */}
+      <div id="market-overview">
+        <LiveMarketOverview />
+      </div>
+
+      {/* Interactive Chart */}
+      <InteractiveChart />
+
+      {/* Why AI Matters */}
+      <WhyAIMatters />
+
+      {/* How StockAI Thinks */}
+      <HowStockAIThinks />
+
+      {/* Featured Companies */}
+      <FeaturedCompanies onStockClick={handleStockClick} />
+
+      {/* Search Modal */}
+      {showSearchModal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-6">
+          <Card className="bg-[#161B22] border-[#30363D] max-w-md w-full">
+            <CardHeader>
+              <CardTitle className="text-white text-xl">Analyze a Stock</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSearch} className="space-y-4">
+                <div>
+                  <Input
+                    placeholder="Enter stock ticker (e.g., AAPL, TSLA)"
+                    value={searchTicker}
+                    onChange={(e) => setSearchTicker(e.target.value.toUpperCase())}
+                    className="bg-[#0D1117] border-[#30363D] text-white placeholder:text-gray-500"
+                    autoFocus
+                  />
+                </div>
+                <div className="flex gap-3">
+                  <Button
+                    type="submit"
+                    className="flex-1 bg-[#58A6FF] hover:bg-[#4A8FDD] text-white"
+                  >
+                    Analyze
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowSearchModal(false)}
+                    className="border-[#30363D] text-gray-400 hover:text-white hover:bg-[#0D1117]"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="py-12 bg-[#161B22] border-t border-[#30363D]">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="w-8 h-8 bg-gradient-to-br from-[#58A6FF] to-[#238636] rounded flex items-center justify-center">
+              <FiActivity className="w-5 h-5 text-white" />
+            </div>
+            <p className="text-xl font-bold text-white">StockAI</p>
+          </div>
+          <p className="text-gray-400 text-sm">
+            Multi-agent AI platform for intelligent stock analysis
+          </p>
+          <p className="text-gray-500 text-xs mt-4">
+            Built with Next.js, TypeScript, and Tailwind CSS
+          </p>
+        </div>
+      </footer>
+    </div>
+  )
 }
