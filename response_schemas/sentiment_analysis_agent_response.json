@@ -1,0 +1,87 @@
+{
+  "agent_name": "Sentiment Analysis Agent",
+  "agent_id": "69858609b90162af337b1e45",
+  "agent_purpose": "sentiment_analysis",
+  "description": "Analyzes news headlines and market sentiment, returns structured sentiment classification with source citations",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "sentiment": "string",
+      "sentiment_score": "string",
+      "headlines": [
+        {
+          "title": "string",
+          "sentiment": "string",
+          "source": "string"
+        }
+      ],
+      "summary": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "sentiment": "positive",
+      "sentiment_score": "75",
+      "headlines": [
+        {
+          "title": "Apple reports record quarterly revenue amid strong iPhone sales",
+          "sentiment": "positive",
+          "source": "Financial Times"
+        },
+        {
+          "title": "Apple's stock hits new high as demand surges",
+          "sentiment": "positive",
+          "source": "Bloomberg"
+        },
+        {
+          "title": "Apple faces supply chain challenges but maintains profitability",
+          "sentiment": "neutral",
+          "source": "Reuters"
+        }
+      ],
+      "summary": "The overall sentiment for AAPL is positive, driven by strong iPhone sales and record quarterly revenue as reported by the Financial Times. Bloomberg highlights the stock reaching new highs due to increased demand. However, Reuters notes some supply chain challenges which are offset by sustained profitability."
+    },
+    "metadata": {
+      "agent_name": "Sentiment Analysis Agent",
+      "timestamp": "2023-10-24T12:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T06:14:26.458000",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "sentiment": "positive",
+      "sentiment_score": "75",
+      "headlines": [
+        {
+          "title": "Apple reports record quarterly revenue amid strong iPhone sales",
+          "sentiment": "positive",
+          "source": "Financial Times"
+        },
+        {
+          "title": "Apple's stock hits new high as demand surges",
+          "sentiment": "positive",
+          "source": "Bloomberg"
+        },
+        {
+          "title": "Apple faces supply chain challenges but maintains profitability",
+          "sentiment": "neutral",
+          "source": "Reuters"
+        }
+      ],
+      "summary": "The overall sentiment for AAPL is positive, driven by strong iPhone sales and record quarterly revenue as reported by the Financial Times. Bloomberg highlights the stock reaching new highs due to increased demand. However, Reuters notes some supply chain challenges which are offset by sustained profitability."
+    },
+    "metadata": {
+      "agent_name": "Sentiment Analysis Agent",
+      "timestamp": "2023-10-24T12:00:00Z"
+    }
+  },
+  "test_passed": true
+}

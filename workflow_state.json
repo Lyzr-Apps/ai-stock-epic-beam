@@ -1,0 +1,51 @@
+{
+  "workflow_created": true,
+  "agents": {
+    "stock_analysis_coordinator": {
+      "agent_id": "698586476417bacaca9cf8fe",
+      "name": "Stock Analysis Coordinator",
+      "type": "manager",
+      "status": "created",
+      "managed_agents": [
+        "698585e8b90162af337b1e43",
+        "698585f91caa4e686dd66daa",
+        "69858609b90162af337b1e45",
+        "6985861cb90162af337b1e4a"
+      ]
+    },
+    "technical_analysis_agent": {
+      "agent_id": "698585e8b90162af337b1e43",
+      "name": "Technical Analysis Agent",
+      "type": "sub_agent",
+      "status": "created"
+    },
+    "fundamental_analysis_agent": {
+      "agent_id": "698585f91caa4e686dd66daa",
+      "name": "Fundamental Analysis Agent",
+      "type": "sub_agent",
+      "status": "created"
+    },
+    "sentiment_analysis_agent": {
+      "agent_id": "69858609b90162af337b1e45",
+      "name": "Sentiment Analysis Agent",
+      "type": "sub_agent",
+      "status": "created"
+    },
+    "critic_synthesizer_agent": {
+      "agent_id": "6985861cb90162af337b1e4a",
+      "name": "Critic Synthesizer Agent",
+      "type": "sub_agent",
+      "status": "created"
+    },
+    "butterfly_effect_agent": {
+      "agent_id": "6985863207ec48e3dc90a165",
+      "name": "Butterfly Effect Agent",
+      "type": "independent",
+      "status": "created"
+    }
+  },
+  "total_agents": 6,
+  "response_schemas_generated": 6,
+  "workflow_pattern": "manager_subagent_with_independent",
+  "created_at": "2026-02-06T00:00:00.000Z"
+}

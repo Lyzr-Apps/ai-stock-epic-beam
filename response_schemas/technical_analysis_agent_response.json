@@ -1,0 +1,64 @@
+{
+  "agent_name": "Technical Analysis Agent",
+  "agent_id": "698585e8b90162af337b1e43",
+  "agent_purpose": "technical_analysis",
+  "description": "Analyzes technical indicators and returns structured technical signals with RSI, MACD, moving averages, and volume data",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "signal": "string",
+      "indicators": {
+        "rsi": "string",
+        "macd": "string",
+        "ma_50": "string",
+        "ma_200": "string",
+        "volume_spike": "boolean"
+      },
+      "summary": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "signal": "neutral",
+      "indicators": {
+        "rsi": "52",
+        "macd": "0.5",
+        "ma_50": "145.20",
+        "ma_200": "142.35",
+        "volume_spike": false
+      },
+      "summary": "The RSI of 52 indicates a neutral condition with no current overbought or oversold signals. The MACD at 0.5 shows slight positive momentum, but not strong enough for a bullish signal. The stock is trading slightly above the 50-day MA at 145.20 and also above the 200-day MA at 142.35, suggesting a short-term trend that is maintaining above long-term support levels. There is no volume spike, indicating typical trading interest without significant buying or selling pressure."
+    },
+    "metadata": {
+      "agent_name": "Technical Analysis Agent",
+      "timestamp": "2023-11-01T00:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T06:14:10.822633",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "signal": "neutral",
+      "indicators": {
+        "rsi": "52",
+        "macd": "0.5",
+        "ma_50": "145.20",
+        "ma_200": "142.35",
+        "volume_spike": false
+      },
+      "summary": "The RSI of 52 indicates a neutral condition with no current overbought or oversold signals. The MACD at 0.5 shows slight positive momentum, but not strong enough for a bullish signal. The stock is trading slightly above the 50-day MA at 145.20 and also above the 200-day MA at 142.35, suggesting a short-term trend that is maintaining above long-term support levels. There is no volume spike, indicating typical trading interest without significant buying or selling pressure."
+    },
+    "metadata": {
+      "agent_name": "Technical Analysis Agent",
+      "timestamp": "2023-11-01T00:00:00Z"
+    }
+  },
+  "test_passed": true
+}

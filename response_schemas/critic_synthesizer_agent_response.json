@@ -1,0 +1,62 @@
+{
+  "agent_name": "Critic Synthesizer Agent",
+  "agent_id": "6985861cb90162af337b1e4a",
+  "agent_purpose": "critic_synthesizer",
+  "description": "Cross-validation critic that synthesizes technical, fundamental, and sentiment analysis into final investment verdict with confidence scoring",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "verdict": "string",
+      "confidence_percentage": "number",
+      "risk_level": "string",
+      "grounded_reasons": [
+        "string"
+      ],
+      "summary": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "verdict": "bullish",
+      "confidence_percentage": 78,
+      "risk_level": "medium",
+      "grounded_reasons": [
+        "Technical momentum confirmed bullish with RSI at 65 indicating strength without overbought conditions and MACD positive crossover signaling upward trend continuation",
+        "Fundamental valuation assessed as fair with P/E ratio of 28.5, suggesting reasonable pricing relative to tech sector averages and company growth prospects",
+        "Sentiment analysis shows strong positive bias at 85% positive headlines, indicating favorable market perception and investor confidence"
+      ],
+      "summary": "AAPL demonstrates bullish outlook supported by technical momentum, fair fundamental valuation, and strong positive sentiment alignment across all analytical dimensions"
+    },
+    "metadata": {
+      "agent_name": "Critic Synthesizer Agent",
+      "timestamp": "2025-05-15T10:30:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T06:18:33.452377",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "verdict": "bullish",
+      "confidence_percentage": 78,
+      "risk_level": "medium",
+      "grounded_reasons": [
+        "Technical momentum confirmed bullish with RSI at 65 indicating strength without overbought conditions and MACD positive crossover signaling upward trend continuation",
+        "Fundamental valuation assessed as fair with P/E ratio of 28.5, suggesting reasonable pricing relative to tech sector averages and company growth prospects",
+        "Sentiment analysis shows strong positive bias at 85% positive headlines, indicating favorable market perception and investor confidence"
+      ],
+      "summary": "AAPL demonstrates bullish outlook supported by technical momentum, fair fundamental valuation, and strong positive sentiment alignment across all analytical dimensions"
+    },
+    "metadata": {
+      "agent_name": "Critic Synthesizer Agent",
+      "timestamp": "2025-05-15T10:30:00Z"
+    }
+  },
+  "test_passed": true
+}

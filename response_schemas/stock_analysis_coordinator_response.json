@@ -1,0 +1,58 @@
+{
+  "agent_name": "Stock Analysis Coordinator",
+  "agent_id": "698586476417bacaca9cf8fe",
+  "agent_purpose": "manager",
+  "description": "Manager agent coordinating multi-agent stock analysis workflow across technical, fundamental, sentiment, and critic agents",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "ticker": "string",
+      "analysis": {},
+      "errors": [
+        "string"
+      ]
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "partial",
+    "result": {
+      "ticker": "TSLA",
+      "analysis": {},
+      "errors": [
+        "Technical Analysis Agent: unavailable",
+        "Fundamental Analysis Agent: unavailable",
+        "Sentiment Analysis Agent: unavailable",
+        "Critic Synthesizer Agent: unavailable"
+      ]
+    },
+    "metadata": {
+      "agent_name": "Stock Analysis Coordinator",
+      "timestamp": "2023-10-04T12:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T06:18:38.332885",
+  "test_message_used": "Process this request and coordinate sub-agents",
+  "actual_test_response": {
+    "status": "partial",
+    "result": {
+      "ticker": "TSLA",
+      "analysis": {},
+      "errors": [
+        "Technical Analysis Agent: unavailable",
+        "Fundamental Analysis Agent: unavailable",
+        "Sentiment Analysis Agent: unavailable",
+        "Critic Synthesizer Agent: unavailable"
+      ]
+    },
+    "metadata": {
+      "agent_name": "Stock Analysis Coordinator",
+      "timestamp": "2023-10-04T12:00:00Z"
+    }
+  },
+  "test_passed": true
+}

@@ -1,0 +1,27 @@
+{
+  "agent_name": "Fundamental Analysis Agent",
+  "agent_id": "698585f91caa4e686dd66daa",
+  "test_message": "Analyze fundamentals for AAPL",
+  "expected_purpose": "Evaluates fundamental financial metrics",
+  "timestamp": "2026-02-06T06:14:18.746134",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "valuation": "overvalued",
+      "metrics": {
+        "pe_ratio": "27.3",
+        "debt_to_equity": "1.85",
+        "earnings_growth": "9",
+        "revenue_growth": "8"
+      },
+      "summary": "Apple Inc. (AAPL) appears to be overvalued with a P/E ratio of 27.3, which is higher than the industry average, indicating the stock may be priced above its earnings capacity. The company's debt-to-equity ratio is 1.85, suggesting a significant level of debt in relation to its equity, which may pose a risk if earnings do not grow as expected. However, AAPL has shown a healthy earnings growth rate of 9% and revenue growth of 8%, reflecting strong operational performance."
+    },
+    "metadata": {
+      "agent_name": "Fundamental Analysis Agent",
+      "timestamp": "2023-10-21T15:04:05Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"valuation\": \"overvalued\",\n    \"metrics\": {\n      \"pe_ratio\": \"27.3\",\n      \"debt_to_equity\": \"1.85\",\n      \"earnings_growth\": \"9\",\n      \"revenue_growth\": \"8\"\n    },\n    \"summary\": \"Apple Inc. (AAPL) appears to be overvalued with a P/E ratio of 27.3, which is higher than the industry average, indicating the stock may be priced above its earnings capacity. The company's debt-to-equity ratio is 1.85, suggesting a significant level of debt in relation to its equity, which may pose a risk if earnings do not grow as expected. However, AAPL has shown a healthy earnings growth rate of 9% and revenue growth of 8%, reflecting strong operational performance.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Fundamental Analysis Agent\",\n    \"timestamp\": \"2023-10-21T15:04:05Z\"\n  }\n}"
+}

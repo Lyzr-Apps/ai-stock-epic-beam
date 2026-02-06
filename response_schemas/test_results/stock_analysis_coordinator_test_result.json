@@ -1,0 +1,27 @@
+{
+  "agent_name": "Stock Analysis Coordinator",
+  "agent_id": "698586476417bacaca9cf8fe",
+  "test_message": "Analyze stock ticker TSLA - provide complete analysis coordinating all sub-agents",
+  "expected_purpose": "Manager agent that orchestrates stock analysis workflow",
+  "timestamp": "2026-02-06T06:18:38.332337",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "partial",
+    "result": {
+      "ticker": "TSLA",
+      "analysis": {},
+      "errors": [
+        "Technical Analysis Agent: unavailable",
+        "Fundamental Analysis Agent: unavailable",
+        "Sentiment Analysis Agent: unavailable",
+        "Critic Synthesizer Agent: unavailable"
+      ]
+    },
+    "metadata": {
+      "agent_name": "Stock Analysis Coordinator",
+      "timestamp": "2023-10-04T12:00:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"partial\",\n  \"result\": {\n    \"ticker\": \"TSLA\",\n    \"analysis\": {},\n    \"errors\": [\n      \"Technical Analysis Agent: unavailable\",\n      \"Fundamental Analysis Agent: unavailable\",\n      \"Sentiment Analysis Agent: unavailable\",\n      \"Critic Synthesizer Agent: unavailable\"\n    ]\n  },\n  \"metadata\": {\n    \"agent_name\": \"Stock Analysis Coordinator\",\n    \"timestamp\": \"2023-10-04T12:00:00Z\"\n  }\n}"
+}

@@ -1,0 +1,28 @@
+{
+  "agent_name": "Technical Analysis Agent",
+  "agent_id": "698585e8b90162af337b1e43",
+  "test_message": "Analyze technical indicators for AAPL",
+  "expected_purpose": "Analyzes technical indicators (RSI, MACD, moving averages)",
+  "timestamp": "2026-02-06T06:14:10.822092",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "signal": "neutral",
+      "indicators": {
+        "rsi": "52",
+        "macd": "0.5",
+        "ma_50": "145.20",
+        "ma_200": "142.35",
+        "volume_spike": false
+      },
+      "summary": "The RSI of 52 indicates a neutral condition with no current overbought or oversold signals. The MACD at 0.5 shows slight positive momentum, but not strong enough for a bullish signal. The stock is trading slightly above the 50-day MA at 145.20 and also above the 200-day MA at 142.35, suggesting a short-term trend that is maintaining above long-term support levels. There is no volume spike, indicating typical trading interest without significant buying or selling pressure."
+    },
+    "metadata": {
+      "agent_name": "Technical Analysis Agent",
+      "timestamp": "2023-11-01T00:00:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"signal\": \"neutral\",\n    \"indicators\": {\n      \"rsi\": \"52\",\n      \"macd\": \"0.5\",\n      \"ma_50\": \"145.20\",\n      \"ma_200\": \"142.35\",\n      \"volume_spike\": false\n    },\n    \"summary\": \"The RSI of 52 indicates a neutral condition with no current overbought or oversold signals. The MACD at 0.5 shows slight positive momentum, but not strong enough for a bullish signal. The stock is trading slightly above the 50-day MA at 145.20 and also above the 200-day MA at 142.35, suggesting a short-term trend that is maintaining above long-term support levels. There is no volume spike, indicating typical trading interest without significant buying or selling pressure.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Technical Analysis Agent\",\n    \"timestamp\": \"2023-11-01T00:00:00Z\"\n  }\n}"
+}

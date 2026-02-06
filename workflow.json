@@ -1,0 +1,104 @@
+{
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "Stock Analysis Request",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "stock_analysis_coordinator",
+      "type": "Agent",
+      "label": "Stock Analysis Coordinator",
+      "nodeCategory": "agent",
+      "agent_id": "698586476417bacaca9cf8fe"
+    },
+    {
+      "id": "technical_analysis_agent",
+      "type": "Agent",
+      "label": "Technical Analysis Agent",
+      "nodeCategory": "agent",
+      "agent_id": "698585e8b90162af337b1e43"
+    },
+    {
+      "id": "fundamental_analysis_agent",
+      "type": "Agent",
+      "label": "Fundamental Analysis Agent",
+      "nodeCategory": "agent",
+      "agent_id": "698585f91caa4e686dd66daa"
+    },
+    {
+      "id": "sentiment_analysis_agent",
+      "type": "Agent",
+      "label": "Sentiment Analysis Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69858609b90162af337b1e45"
+    },
+    {
+      "id": "critic_synthesizer_agent",
+      "type": "Agent",
+      "label": "Critic Synthesizer Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6985861cb90162af337b1e4a"
+    },
+    {
+      "id": "butterfly_effect_agent",
+      "type": "Agent",
+      "label": "Butterfly Effect Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6985863207ec48e3dc90a165"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Analysis Results",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    {
+      "source": "input_node",
+      "target": "stock_analysis_coordinator"
+    },
+    {
+      "source": "stock_analysis_coordinator",
+      "target": "technical_analysis_agent"
+    },
+    {
+      "source": "stock_analysis_coordinator",
+      "target": "fundamental_analysis_agent"
+    },
+    {
+      "source": "stock_analysis_coordinator",
+      "target": "sentiment_analysis_agent"
+    },
+    {
+      "source": "stock_analysis_coordinator",
+      "target": "critic_synthesizer_agent"
+    },
+    {
+      "source": "stock_analysis_coordinator",
+      "target": "butterfly_effect_agent"
+    },
+    {
+      "source": "technical_analysis_agent",
+      "target": "output_node"
+    },
+    {
+      "source": "fundamental_analysis_agent",
+      "target": "output_node"
+    },
+    {
+      "source": "sentiment_analysis_agent",
+      "target": "output_node"
+    },
+    {
+      "source": "critic_synthesizer_agent",
+      "target": "output_node"
+    },
+    {
+      "source": "butterfly_effect_agent",
+      "target": "output_node"
+    }
+  ]
+}

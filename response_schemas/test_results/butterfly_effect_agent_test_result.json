@@ -1,0 +1,38 @@
+{
+  "agent_name": "Butterfly Effect Agent",
+  "agent_id": "6985863207ec48e3dc90a165",
+  "test_message": "Analyze butterfly effects for AAPL with watchlist: MSFT, GOOGL, NVDA",
+  "expected_purpose": "Identifies correlations across watchlist",
+  "timestamp": "2026-02-06T06:14:45.291517",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "correlations": [
+        {
+          "ticker": "MSFT",
+          "relationship": "competitor",
+          "impact_explanation": "AAPL and MSFT compete in several markets, including consumer electronics and cloud services. A move in AAPL's stock price may influence investor perception and valuations in MSFT, as market share and technological advancements are closely monitored."
+        },
+        {
+          "ticker": "GOOGL",
+          "relationship": "ecosystem collaborator",
+          "impact_explanation": "While AAPL and GOOGL compete in operating systems and mobile devices, they also collaborate in areas such as app ecosystems and advertising. AAPL's stock movement might impact GOOGL, especially if it concerns product launches or ecosystem changes."
+        },
+        {
+          "ticker": "NVDA",
+          "relationship": "supplier and technology partner",
+          "impact_explanation": "NVDA supplies GPUs and other technologies that are integrated into Apple's hardware products. A significant move in AAPL's stock, especially if related to product demand or supply chain disruptions, could have a downstream impact on NVDA's performance."
+        }
+      ],
+      "cascade_risk": "medium",
+      "summary": "AAPL's stock movements could lead to moderate cascade effects across competitors and suppliers, especially in technology and consumer electronics spaces. The potential impacts are most pronounced where product strategies and supply chain dependencies are aligned."
+    },
+    "metadata": {
+      "agent_name": "Butterfly Effect Agent",
+      "timestamp": "2023-10-14T00:00:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"correlations\": [\n      {\n        \"ticker\": \"MSFT\",\n        \"relationship\": \"competitor\",\n        \"impact_explanation\": \"AAPL and MSFT compete in several markets, including consumer electronics and cloud services. A move in AAPL's stock price may influence investor perception and valuations in MSFT, as market share and technological advancements are closely monitored.\"\n      },\n      {\n        \"ticker\": \"GOOGL\",\n        \"relationship\": \"ecosystem collaborator\",\n        \"impact_explanation\": \"While AAPL and GOOGL compete in operating systems and mobile devices, they also collaborate in areas such as app ecosystems and advertising. AAPL's stock movement might impact GOOGL, especially if it concerns product launches or ecosystem changes.\"\n      },\n      {\n        \"ticker\": \"NVDA\",\n        \"relationship\": \"supplier and technology partner\",\n        \"impact_explanation\": \"NVDA supplies GPUs and other technologies that are integrated into Apple's hardware products. A significant move in AAPL's stock, especially if related to product demand or supply chain disruptions, could have a downstream impact on NVDA's performance.\"\n      }\n    ],\n    \"cascade_risk\": \"medium\",\n    \"summary\": \"AAPL's stock movements could lead to moderate cascade effects across competitors and suppliers, especially in technology and consumer electronics spaces. The potential impacts are most pronounced where product strategies and supply chain dependencies are aligned.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Butterfly Effect Agent\",\n    \"timestamp\": \"2023-10-14T00:00:00Z\"\n  }\n}"
+}

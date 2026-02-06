@@ -1,0 +1,61 @@
+{
+  "agent_name": "Fundamental Analysis Agent",
+  "agent_id": "698585f91caa4e686dd66daa",
+  "agent_purpose": "fundamental_analysis",
+  "description": "Evaluates fundamental financial metrics and returns structured assessment with P/E ratio, debt-to-equity, earnings growth, and revenue growth data",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "valuation": "string",
+      "metrics": {
+        "pe_ratio": "string",
+        "debt_to_equity": "string",
+        "earnings_growth": "string",
+        "revenue_growth": "string"
+      },
+      "summary": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "valuation": "overvalued",
+      "metrics": {
+        "pe_ratio": "27.3",
+        "debt_to_equity": "1.85",
+        "earnings_growth": "9",
+        "revenue_growth": "8"
+      },
+      "summary": "Apple Inc. (AAPL) appears to be overvalued with a P/E ratio of 27.3, which is higher than the industry average, indicating the stock may be priced above its earnings capacity. The company's debt-to-equity ratio is 1.85, suggesting a significant level of debt in relation to its equity, which may pose a risk if earnings do not grow as expected. However, AAPL has shown a healthy earnings growth rate of 9% and revenue growth of 8%, reflecting strong operational performance."
+    },
+    "metadata": {
+      "agent_name": "Fundamental Analysis Agent",
+      "timestamp": "2023-10-21T15:04:05Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T06:14:18.746699",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "valuation": "overvalued",
+      "metrics": {
+        "pe_ratio": "27.3",
+        "debt_to_equity": "1.85",
+        "earnings_growth": "9",
+        "revenue_growth": "8"
+      },
+      "summary": "Apple Inc. (AAPL) appears to be overvalued with a P/E ratio of 27.3, which is higher than the industry average, indicating the stock may be priced above its earnings capacity. The company's debt-to-equity ratio is 1.85, suggesting a significant level of debt in relation to its equity, which may pose a risk if earnings do not grow as expected. However, AAPL has shown a healthy earnings growth rate of 9% and revenue growth of 8%, reflecting strong operational performance."
+    },
+    "metadata": {
+      "agent_name": "Fundamental Analysis Agent",
+      "timestamp": "2023-10-21T15:04:05Z"
+    }
+  },
+  "test_passed": true
+}
